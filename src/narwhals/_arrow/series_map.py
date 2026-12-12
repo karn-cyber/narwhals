@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from narwhals._arrow.utils import ArrowSeriesNamespace, map_get, map_len
+from narwhals._arrow.utils import ArrowSeriesNamespace, map_contains_key, map_get, map_len
 from narwhals._compliant.any_namespace import MapNamespace
 
 if TYPE_CHECKING:
@@ -16,3 +16,6 @@ class ArrowSeriesMapNamespace(ArrowSeriesNamespace, MapNamespace["ArrowSeries"])
 
     def len(self) -> ArrowSeries:
         return self.with_native(map_len(self.native))
+
+    def contains_key(self, key: NonNestedLiteral) -> ArrowSeries:
+        return self.with_native(map_contains_key(self.native, key))

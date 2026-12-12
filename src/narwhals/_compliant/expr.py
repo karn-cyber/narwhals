@@ -1254,6 +1254,9 @@ class EagerExprMapNamespace(
     def len(self) -> EagerExprT:
         return self.compliant._reuse_series_namespace("map", "len")
 
+    def contains_key(self, key: NonNestedLiteral) -> EagerExprT:
+        return self.compliant._reuse_series_namespace("map", "contains_key", key=key)
+
 
 class EagerExprStructNamespace(
     EagerExprNamespace[EagerExprT], StructNamespace[EagerExprT], Generic[EagerExprT]

@@ -429,6 +429,7 @@ class PolarsMapNamespace(PolarsAnyNamespace[CompliantT, NativeT_co]):
 
     get: Method[CompliantT]
     len: Method[CompliantT]
+    contains_key: Method[CompliantT]
 
     def __getattr__(self, attr: str) -> Callable[..., Any]:
         if not HAS_MAP:  # pragma: no cover

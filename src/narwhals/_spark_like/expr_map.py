@@ -29,3 +29,14 @@ class SparkLikeExprMapNamespace(
             return F.array_size(F.call_function("map_keys", expr)).cast("int")
 
         return self.compliant._with_elementwise(func)
+
+    def contains_key(self, key: NonNestedLiteral) -> SparkLikeExpr:
+        def func(expr: Column) -> Column:
+            F = self.compliant._F
+            keys = F.call_function("map_keys", expr)
+            if key is None:
+                # `array_contains` returns null for a null key; Polars returns false.
+                return F.when(keys.isNotNull(), F.lit(False))
+            return F.array_contains(keys, F.lit(key))
+
+        return self.compliant._with_elementwise(func)

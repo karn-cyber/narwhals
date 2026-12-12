@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 from narwhals._compliant import LazyExprNamespace
 from narwhals._compliant.any_namespace import MapNamespace
-from narwhals._duckdb.utils import F, lit
+from narwhals._duckdb.utils import F, lit, when
 
 if TYPE_CHECKING:
     from duckdb import Expression
@@ -28,3 +28,13 @@ class DuckDBExprMapNamespace(LazyExprNamespace["DuckDBExpr"], MapNamespace["Duck
         return self.compliant._with_elementwise(
             lambda expr: F("len", F("map_keys", expr)).cast("UINTEGER")
         )
+
+    def contains_key(self, key: NonNestedLiteral) -> DuckDBExpr:
+        def func(expr: Expression) -> Expression:
+            keys = F("map_keys", expr)
+            if key is None:
+                # `list_contains` returns null for a null key; Polars returns false.
+                return when(keys.isnotnull(), lit(False))
+            return F("list_contains", keys, lit(key))
+
+        return self.compliant._with_elementwise(func)

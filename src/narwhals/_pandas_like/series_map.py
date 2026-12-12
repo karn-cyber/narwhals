@@ -32,3 +32,12 @@ class PandasLikeSeriesMapNamespace(
         return self.with_native(
             self.compliant._apply_pyarrow_compute_func(self.native, map_len)
         )
+
+    def contains_key(self, key: NonNestedLiteral) -> PandasLikeSeries:
+        from narwhals._arrow.utils import map_contains_key
+
+        return self.with_native(
+            self.compliant._apply_pyarrow_compute_func(
+                self.native, lambda array: map_contains_key(array, key)
+            )
+        )

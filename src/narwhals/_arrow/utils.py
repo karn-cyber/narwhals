@@ -593,6 +593,20 @@ def map_len(array: ChunkedArrayAny) -> ChunkedArrayAny:
     return cast("ChunkedArrayAny", lengths)
 
 
+def map_contains_key(array: ChunkedArrayAny, key: NonNestedLiteral) -> ChunkedArrayAny:
+    map_type = cast("pa.MapType[Any, Any]", array.type)
+    if key is None:
+        # Map keys can't be null, so no map holds a null key.
+        found: Any = lit(False)
+    else:
+        # With "all", a missing key gives null rather than a list of values.
+        lookup = pc.map_lookup(array, lit(key, type=map_type.key_type), "all")
+        found = pc.is_valid(lookup)
+    # Null maps stay null, as in Polars.
+    result = pc.if_else(pc.is_valid(array), found, lit(None, type=pa.bool_()))
+    return cast("ChunkedArrayAny", result)
+
+
 _LIST_BLOCK_VALUES = 1 << 21
 _LIST_MIN_BLOCK_VALUES = _LIST_BLOCK_VALUES >> 4
 

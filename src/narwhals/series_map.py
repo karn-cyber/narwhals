@@ -12,6 +12,29 @@ class SeriesMapNamespace(Generic[SeriesT]):
     def __init__(self, series: SeriesT) -> None:
         self._narwhals_series = series
 
+    def contains_key(self, key: NonNestedLiteral) -> SeriesT:
+        """Return whether each map holds `key`.
+
+        A key with a null value still counts. Null maps return null.
+
+        Arguments:
+            key: Key to look up. Its type should match the map's key type.
+
+        Examples:
+            >>> import pyarrow as pa
+            >>> import narwhals as nw
+            >>> maps = pa.array(
+            ...     [[("x", 1), ("y", 2)], [("x", None)], [("y", 3)], None],
+            ...     type=pa.map_(pa.string(), pa.int64()),
+            ... )
+            >>> s = nw.from_native(pa.chunked_array([maps]), series_only=True)
+            >>> s.map.contains_key("x").to_list()
+            [True, True, False, None]
+        """
+        return self._narwhals_series._with_compliant(
+            self._narwhals_series._compliant_series.map.contains_key(key)
+        )
+
     def get(self, key: NonNestedLiteral) -> SeriesT:
         """Return the value for `key` in each map.
 

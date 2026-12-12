@@ -110,6 +110,8 @@ def test_map_polars_unsupported() -> None:  # pragma: no cover
         df.select(nw.col("a").map.get("x"))
     with pytest.raises(NotImplementedError, match=msg):
         df.select(nw.col("a").map.len())
+    with pytest.raises(NotImplementedError, match=msg):
+        df.select(nw.col("a").map.contains_key("x"))
 
 
 @pytest.mark.skipif(
